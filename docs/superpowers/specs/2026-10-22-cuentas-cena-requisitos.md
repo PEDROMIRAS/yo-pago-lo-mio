@@ -68,6 +68,9 @@ uno y quién tiene que pagar a quién para cuadrar.
      persona que se marca suma uno a la cantidad y desmarcarla lo resta (nunca baja
      de 1), también al editar una línea ya pedida. “Producto” de un bloque abre el
      formulario con una por persona del bloque.
+   - Debajo, **Ya pedido**: los grupos que ya tienen ese plato. En cada uno se puede
+     cambiar la cantidad, añadir o quitar a alguien (una unidad más o menos, nunca
+     menos de 1; quitar se puede deshacer) o borrarlo.
    - Aceptar → se añade una **línea de pedido**. Si esas mismas personas ya tienen
      ese plato (al mismo precio), se suma a su cantidad en vez de crear otra línea.
 4. **Añadir desde una persona**: al tocar a una persona, la carta queda “a nombre de”
@@ -79,10 +82,6 @@ uno y quién tiene que pagar a quién para cuadrar.
      las líneas que comparten. Ej.: *“Pedro + Paco: 3 morcillas, 1 patatas →
      23,50 € · 11,75 € cada uno”*. Desde un bloque se puede:
      - editar cualquier línea (cantidad y personas) o borrarla;
-     - **añadir una persona al bloque** (se suma a todas sus líneas, con una unidad
-       más en cada una; el bloque pasa a ser el del nuevo grupo) o **quitarla** (una
-       unidad menos en cada línea, nunca menos de 1; se puede deshacer). Lo mismo en
-       “Ya pedido”, grupo a grupo;
      - **añadir un producto al bloque** (formulario con las personas del bloque ya
        marcadas).
    - Total de la cuenta y lo que le toca a cada persona según el modo de reparto

@@ -4,15 +4,14 @@ import { Plus, X } from '@phosphor-icons/react';
 import type { Dinner, Linea } from '../types';
 import type { Act } from '../useDinner';
 import { nombreDe, type Block } from '../lib/calc';
-import { addPersonToLines, removeLine, removePersonFromLines } from '../lib/dinner';
+import { removeLine } from '../lib/dinner';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
 import { Euros } from './Euros';
-import { Desplegable } from './Desplegable';
 
 const fila = 'flex items-center gap-2';
 
-/** Lo que comparte un grupo de personas: sus líneas, editar/borrar y añadir gente o platos. */
+/** Lo que comparte un grupo de personas: sus líneas, editar/borrar y añadir platos. */
 export function BlockCard(props: {
   block: Block;
   dinner: Dinner;
@@ -24,7 +23,6 @@ export function BlockCard(props: {
   const partes = Object.values(b.cuotas);
   const min = Math.min(...partes);
   const max = Math.max(...partes);
-  const fuera = dinner.personas.filter(p => !b.personas.includes(p.id));
 
   return (
     <m.article
@@ -65,34 +63,10 @@ export function BlockCard(props: {
           ))}
         </AnimatePresence>
       </ul>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {fuera.length > 0 && (
-          <Desplegable
-            className="min-w-35 flex-1"
-            label="Añadir persona a lo compartido"
-            valor=""
-            vacio="Añadir a…"
-            opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
-            onChange={id => act(d => addPersonToLines(d, b.lineas.map(l => l.id), id))}
-          />
-        )}
-        {b.personas.length > 1 && (
-          <Desplegable
-            className="min-w-35 flex-1"
-            label="Quitar persona de lo compartido"
-            valor=""
-            vacio="Quitar a…"
-            opciones={b.personas.map(id => ({ valor: id, texto: nombreDe(dinner, id) }))}
-            onChange={id =>
-              act(d => removePersonFromLines(d, b.lineas.map(l => l.id), id), `Quitaste a ${nombreDe(dinner, id)} de lo compartido`)
-            }
-          />
-        )}
-        <button type="button" className="btn min-w-35 flex-1" onClick={() => onAddProduct(b.personas)}>
-          <Plus size={18} />
-          Producto
-        </button>
-      </div>
+      <button type="button" className="btn mt-2 w-full" onClick={() => onAddProduct(b.personas)}>
+        <Plus size={18} />
+        Producto
+      </button>
     </m.article>
   );
 }
