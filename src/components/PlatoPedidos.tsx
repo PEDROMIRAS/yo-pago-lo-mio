@@ -7,6 +7,7 @@ import { addPersonToLines, removeLine, updateLine } from '../lib/dinner';
 import { nombreDe } from '../lib/calc';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
+import { Desplegable } from './Desplegable';
 
 /** Los pedidos que ya hay de un plato, para verlos y cambiarlos mientras se pide otro. */
 export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act; deshacer: Deshacer | null; undo: () => void }) {
@@ -34,51 +35,46 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
                       {l.mitades && `${l.producto} · `}
                       {formatEuros(l.precio * l.cantidad)}
                     </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn size-10 min-h-10 rounded-full px-0 disabled:cursor-default disabled:opacity-40"
-                  aria-label={`Uno menos para ${quien}`}
-                  disabled={l.cantidad === 1}
-                  onClick={() => act(d => updateLine(d, l.id, { cantidad: l.cantidad - 1 }))}
-                >
-                  <Minus size={16} />
-                </button>
-                <span className="min-w-[2ch] text-center font-semibold" aria-label={`Cantidad: ${l.cantidad}`}>
-                  {l.cantidad}
-                </span>
-                <button
-                  type="button"
-                  className="btn size-10 min-h-10 rounded-full px-0 disabled:cursor-default disabled:opacity-40"
-                  aria-label={`Uno más para ${quien}`}
-                  onClick={() => act(d => updateLine(d, l.id, { cantidad: l.cantidad + 1 }))}
-                >
-                  <Plus size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-icon"
-                  aria-label={`Borrar el pedido de ${quien}`}
-                  onClick={() => act(d => removeLine(d, l.id), `Borrado: ${l.cantidad} × ${l.producto}`)}
-                >
-                  <X size={18} />
-                </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn size-10 min-h-10 rounded-full px-0 disabled:cursor-default disabled:opacity-40"
+                    aria-label={`Uno menos para ${quien}`}
+                    disabled={l.cantidad === 1}
+                    onClick={() => act(d => updateLine(d, l.id, { cantidad: l.cantidad - 1 }))}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <span className="min-w-[2ch] text-center font-semibold" aria-label={`Cantidad: ${l.cantidad}`}>
+                    {l.cantidad}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn size-10 min-h-10 rounded-full px-0 disabled:cursor-default disabled:opacity-40"
+                    aria-label={`Uno más para ${quien}`}
+                    onClick={() => act(d => updateLine(d, l.id, { cantidad: l.cantidad + 1 }))}
+                  >
+                    <Plus size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-icon"
+                    aria-label={`Borrar el pedido de ${quien}`}
+                    onClick={() => act(d => removeLine(d, l.id), `Borrado: ${l.cantidad} × ${l.producto}`)}
+                  >
+                    <X size={18} />
+                  </button>
                 </div>
                 {fuera.length > 0 && (
                   // como en los bloques del resumen: la persona nueva suma una unidad
-                  <select
-                    className="mt-1 w-full"
-                    aria-label={`Añadir a alguien al pedido de ${quien}`}
-                    value=""
-                    onChange={e => act(d => addPersonToLines(d, [l.id], e.target.value))}
-                  >
-                    <option value="">Añadir a…</option>
-                    {fuera.map(p => (
-                      <option key={p.id} value={p.id}>
-                        {p.nombre}
-                      </option>
-                    ))}
-                  </select>
+                  <Desplegable
+                    className="mt-1"
+                    label={`Añadir a alguien al pedido de ${quien}`}
+                    valor=""
+                    vacio="Añadir a…"
+                    opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
+                    onChange={id => act(d => addPersonToLines(d, [l.id], id))}
+                  />
                 )}
               </m.li>
             );

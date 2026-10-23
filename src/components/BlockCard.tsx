@@ -8,6 +8,7 @@ import { addPersonToLines, removeLine } from '../lib/dinner';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
 import { Euros } from './Euros';
+import { Desplegable } from './Desplegable';
 
 const fila = 'flex items-center gap-2';
 
@@ -66,19 +67,14 @@ export function BlockCard(props: {
       </ul>
       <div className="mt-2 flex flex-wrap gap-2">
         {fuera.length > 0 && (
-          <select
+          <Desplegable
             className="min-w-35 flex-1"
-            aria-label="Añadir persona a lo compartido"
-            value=""
-            onChange={e => act(d => addPersonToLines(d, b.lineas.map(l => l.id), e.target.value))}
-          >
-            <option value="">Añadir a…</option>
-            {fuera.map(p => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
+            label="Añadir persona a lo compartido"
+            valor=""
+            vacio="Añadir a…"
+            opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
+            onChange={id => act(d => addPersonToLines(d, b.lineas.map(l => l.id), id))}
+          />
         )}
         <button type="button" className="btn min-w-35 flex-1" onClick={() => onAddProduct(b.personas)}>
           <Plus size={18} />

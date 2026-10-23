@@ -6,6 +6,7 @@ import type { MenuItem, Persona } from '../types';
 import { formatEuros } from '../lib/money';
 import { cantidadAlMarcar } from '../lib/dinner';
 import { Modal } from './Modal';
+import { Desplegable } from './Desplegable';
 
 type Valor = { cantidad: number; personas: string[]; otraMitad?: string };
 type Props = {
@@ -73,14 +74,15 @@ function LineForm(props: Omit<Props, 'open' | 'children'>) {
           <label htmlFor="otra-mitad" className="font-semibold">
             ¿Mitad y mitad?
           </label>
-          <select id="otra-mitad" value={otraMitad} onChange={e => setOtraMitad(e.target.value)}>
-            <option value="">No, pizza entera</option>
-            {mitades.opciones.map(o => (
-              <option key={o.nombre} value={o.nombre}>
-                Otra mitad: {o.nombre} · {formatEuros(o.precio)}
-              </option>
-            ))}
-          </select>
+          <Desplegable
+            id="otra-mitad"
+            valor={otraMitad}
+            opciones={[
+              { valor: '', texto: 'No, pizza entera' },
+              ...mitades.opciones.map(o => ({ valor: o.nombre, texto: `Otra mitad: ${o.nombre} · ${formatEuros(o.precio)}` })),
+            ]}
+            onChange={setOtraMitad}
+          />
           {otra && (
             <p className="text-small text-muted">
               Se cobra la más cara: {formatEuros(Math.max(mitades.precio, otra.precio))} por pizza.
