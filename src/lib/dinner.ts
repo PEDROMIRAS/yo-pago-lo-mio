@@ -80,6 +80,18 @@ export function addPersonToLines(d: Dinner, lineIds: string[], personaId: string
   };
 }
 
+/** Lo contrario: cada línea pierde la unidad de esa persona (nunca menos de 1). Si era la única, mejor borrar la línea. */
+export function removePersonFromLines(d: Dinner, lineIds: string[], personaId: string): Dinner {
+  return {
+    ...d,
+    lineas: d.lineas.map(l => {
+      if (!lineIds.includes(l.id) || !l.personas.includes(personaId)) return l;
+      if (l.personas.length === 1) throw new Error('Es la única persona de ese pedido: bórralo con la ×');
+      return { ...l, cantidad: Math.max(1, l.cantidad - 1), personas: l.personas.filter(p => p !== personaId) };
+    }),
+  };
+}
+
 export function setPago(d: Dinner, personaId: string, cents: number): Dinner {
   const { [personaId]: _, ...pagos } = d.pagos;
   return { ...d, pagos: cents === 0 ? pagos : { ...pagos, [personaId]: cents } };

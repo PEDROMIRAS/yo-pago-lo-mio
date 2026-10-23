@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createDinner, addPerson, removePerson, addLine, updateLine, removeLine, addPersonToLines, setPago, setModo, pagaTodo, trasCambio, cantidadAlMarcar } from './dinner';
+import { createDinner, addPerson, removePerson, addLine, updateLine, removeLine, addPersonToLines, setPago, setModo, pagaTodo, trasCambio, cantidadAlMarcar, removePersonFromLines } from './dinner';
 
 const base = () => addPerson(addPerson(createDinner('padillas'), 'Ana'), 'Bea'); // ids p1, p2
 
@@ -84,4 +84,12 @@ test('cantidadAlMarcar: cada persona marcada suma uno, desmarcar resta, nunca me
   expect(cantidadAlMarcar(1, 1, 0)).toBe(1);
   expect(cantidadAlMarcar(1, 0, 4)).toBe(4); // botón Todos con 4 personas
   expect(cantidadAlMarcar(5, 2, 3)).toBe(6); // lo subido a mano con + se conserva
+});
+
+test('removePersonFromLines quita a alguien y su unidad; no deja una línea sin nadie', () => {
+  let d = addLine(base(), { producto: 'Morcilla', precio: 650, cantidad: 2, personas: ['p1', 'p2'] });
+  d = addLine(d, { producto: 'Patatas', precio: 400, cantidad: 1, personas: ['p1', 'p2'] });
+  d = removePersonFromLines(d, ['l3', 'l4'], 'p2');
+  expect(d.lineas.map(l => [l.personas, l.cantidad])).toEqual([[['p1'], 1], [['p1'], 1]]); // nunca menos de 1
+  expect(() => removePersonFromLines(d, ['l3'], 'p1')).toThrow(/única/);
 });

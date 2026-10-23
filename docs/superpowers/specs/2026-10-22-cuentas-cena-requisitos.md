@@ -80,7 +80,9 @@ uno y quién tiene que pagar a quién para cuadrar.
      23,50 € · 11,75 € cada uno”*. Desde un bloque se puede:
      - editar cualquier línea (cantidad y personas) o borrarla;
      - **añadir una persona al bloque** (se suma a todas sus líneas, con una unidad
-       más en cada una; el bloque pasa a ser el del nuevo grupo);
+       más en cada una; el bloque pasa a ser el del nuevo grupo) o **quitarla** (una
+       unidad menos en cada línea, nunca menos de 1; se puede deshacer). Lo mismo en
+       “Ya pedido”, grupo a grupo;
      - **añadir un producto al bloque** (formulario con las personas del bloque ya
        marcadas).
    - Total de la cuenta y lo que le toca a cada persona según el modo de reparto

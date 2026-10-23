@@ -4,7 +4,7 @@ import { Plus, X } from '@phosphor-icons/react';
 import type { Dinner, Linea } from '../types';
 import type { Act } from '../useDinner';
 import { nombreDe, type Block } from '../lib/calc';
-import { addPersonToLines, removeLine } from '../lib/dinner';
+import { addPersonToLines, removeLine, removePersonFromLines } from '../lib/dinner';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
 import { Euros } from './Euros';
@@ -74,6 +74,18 @@ export function BlockCard(props: {
             vacio="Añadir a…"
             opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
             onChange={id => act(d => addPersonToLines(d, b.lineas.map(l => l.id), id))}
+          />
+        )}
+        {b.personas.length > 1 && (
+          <Desplegable
+            className="min-w-35 flex-1"
+            label="Quitar persona de lo compartido"
+            valor=""
+            vacio="Quitar a…"
+            opciones={b.personas.map(id => ({ valor: id, texto: nombreDe(dinner, id) }))}
+            onChange={id =>
+              act(d => removePersonFromLines(d, b.lineas.map(l => l.id), id), `Quitaste a ${nombreDe(dinner, id)} de lo compartido`)
+            }
           />
         )}
         <button type="button" className="btn min-w-35 flex-1" onClick={() => onAddProduct(b.personas)}>

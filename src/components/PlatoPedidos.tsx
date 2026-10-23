@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import { ArrowCounterClockwise, Minus, Plus, X } from '@phosphor-icons/react';
 import type { Dinner } from '../types';
 import type { Act, Deshacer } from '../useDinner';
-import { addPersonToLines, removeLine, updateLine } from '../lib/dinner';
+import { addPersonToLines, removeLine, removePersonFromLines, updateLine } from '../lib/dinner';
 import { nombreDe } from '../lib/calc';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
@@ -65,16 +65,30 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
                     <X size={18} />
                   </button>
                 </div>
-                {fuera.length > 0 && (
-                  // como en los bloques del resumen: la persona nueva suma una unidad
-                  <Desplegable
-                    className="mt-1"
-                    label={`Añadir a alguien al pedido de ${quien}`}
-                    valor=""
-                    vacio="Añadir a…"
-                    opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
-                    onChange={id => act(d => addPersonToLines(d, [l.id], id))}
-                  />
+                {/* como en los bloques del resumen: cada persona que entra o sale suma o resta una unidad */}
+                {(fuera.length > 0 || l.personas.length > 1) && (
+                  <div className="mt-1 grid grid-cols-2 gap-2">
+                    {fuera.length > 0 && (
+                      <Desplegable
+                        className={l.personas.length > 1 ? '' : 'col-span-2'}
+                        label={`Añadir a alguien al pedido de ${quien}`}
+                        valor=""
+                        vacio="Añadir a…"
+                        opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
+                        onChange={id => act(d => addPersonToLines(d, [l.id], id))}
+                      />
+                    )}
+                    {l.personas.length > 1 && (
+                      <Desplegable
+                        className={fuera.length > 0 ? '' : 'col-span-2'}
+                        label={`Quitar a alguien del pedido de ${quien}`}
+                        valor=""
+                        vacio="Quitar a…"
+                        opciones={l.personas.map(id => ({ valor: id, texto: nombreDe(dinner, id) }))}
+                        onChange={id => act(d => removePersonFromLines(d, [l.id], id), `Quitaste a ${nombreDe(dinner, id)} de ${l.producto}`)}
+                      />
+                    )}
+                  </div>
                 )}
               </m.li>
             );
