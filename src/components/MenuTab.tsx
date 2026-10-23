@@ -4,7 +4,7 @@ import * as m from 'motion/react-m';
 import { CheckCircle, Users, X } from '@phosphor-icons/react';
 import type { Dinner, Menu, MenuItem } from '../types';
 import type { Act, Deshacer } from '../useDinner';
-import { addLine } from '../lib/dinner';
+import { addLine, updateLine } from '../lib/dinner';
 import { nombreDe, pedidosPorPlato } from '../lib/calc';
 import { mitadesDe, pedidoDe } from '../lib/menu';
 import { formatEuros } from '../lib/money';
@@ -29,6 +29,8 @@ export function MenuTab(props: {
 }) {
   const { dinner, menu, act, error, clearError, activePersona, onClearPersona, onGoPeople, deshacer, undo } = props;
   const [item, setItem] = useState<MenuItem | null>(null);
+  // grupo de "Ya pedido" que está en el formulario; null: el formulario pide uno nuevo
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   // n: cada aviso es nuevo aunque el texto se repita, para que vuelva a entrar
   const [hecho, setHecho] = useState<{ n: number; texto: string } | null>(null);
 
@@ -50,6 +52,12 @@ export function MenuTab(props: {
   }
 
   const activa = dinner.personas.find(p => p.id === activePersona);
+  // si se borra mientras se edita, el formulario vuelve a pedir
+  const editando = dinner.lineas.find(l => l.id === editandoId) ?? null;
+  const cerrar = () => {
+    setItem(null);
+    setEditandoId(null);
+  };
   const pedidos = pedidosPorPlato(dinner);
 
   return (
@@ -79,21 +87,32 @@ export function MenuTab(props: {
         pedidos={pedidos}
         onPick={it => {
           clearError();
+          setEditandoId(null);
           setItem(it);
         }}
       />
 
       <LineDialog
         open={item !== null}
-        titulo={item ? `${item.nombre} · ${formatEuros(item.precio)}` : ''}
-        descripcion={item?.descripcion}
-        mitades={item ? mitadesDe(menu, item) : undefined}
+        titulo={editando ? `${editando.producto} · ${formatEuros(editando.precio)}` : item ? `${item.nombre} · ${formatEuros(item.precio)}` : ''}
+        descripcion={editando ? `Editando el pedido de ${editando.personas.map(id => nombreDe(dinner, id)).join(' + ')}` : item?.descripcion}
+        mitades={item && !editando ? mitadesDe(menu, item) : undefined}
         personas={dinner.personas}
-        // sin nadie marcado: cada pedido es de un grupo distinto (salvo si se entra desde una persona)
-        inicial={{ cantidad: 1, personas: activa ? [activa.id] : [] }}
+        formKey={editando?.id ?? 'nuevo'}
+        editando={editando !== null}
+        inicial={
+          editando
+            ? { cantidad: editando.cantidad, personas: editando.personas }
+            : // sin nadie marcado: cada pedido es de un grupo distinto (salvo si se entra desde una persona)
+              { cantidad: 1, personas: activa ? [activa.id] : [] }
+        }
         error={error}
         onAccept={({ cantidad, personas, otraMitad }) => {
           if (!item) return;
+          if (editando) {
+            if (act(d => updateLine(d, editando.id, { cantidad, personas }))) setEditandoId(null);
+            return;
+          }
           let producto = item.nombre;
           const ok = act(d => {
             const pedido = pedidoDe(menu, item, otraMitad);
@@ -105,9 +124,23 @@ export function MenuTab(props: {
             setItem(null);
           }
         }}
-        onClose={() => setItem(null)}
+        onClose={cerrar}
+        onCancel={editando ? () => setEditandoId(null) : cerrar}
       >
-        {item && <PlatoPedidos dinner={dinner} producto={item.nombre} act={act} deshacer={deshacer} undo={undo} />}
+        {item && (
+          <PlatoPedidos
+            dinner={dinner}
+            producto={item.nombre}
+            act={act}
+            deshacer={deshacer}
+            undo={undo}
+            editando={editando?.id ?? null}
+            onEdit={l => {
+              clearError();
+              setEditandoId(l.id);
+            }}
+          />
+        )}
       </LineDialog>
 
       <Snackbar id={hecho?.n ?? null}>

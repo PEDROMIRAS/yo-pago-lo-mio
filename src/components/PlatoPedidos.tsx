@@ -1,17 +1,24 @@
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { ArrowCounterClockwise, Minus, Plus, X } from '@phosphor-icons/react';
-import type { Dinner } from '../types';
+import { ArrowCounterClockwise, Minus, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import type { Dinner, Linea } from '../types';
 import type { Act, Deshacer } from '../useDinner';
-import { addPersonToLines, removeLine, removePersonFromLines, updateLine } from '../lib/dinner';
+import { removeLine, updateLine } from '../lib/dinner';
 import { nombreDe } from '../lib/calc';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
-import { Desplegable } from './Desplegable';
 
-/** Los pedidos que ya hay de un plato, para verlos y cambiarlos mientras se pide otro. */
-export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act; deshacer: Deshacer | null; undo: () => void }) {
-  const { dinner, producto, act, deshacer, undo } = props;
+/** Los pedidos que ya hay de un plato, para verlos y cambiarlos; tocar un grupo lo edita en el formulario de arriba. */
+export function PlatoPedidos(props: {
+  dinner: Dinner;
+  producto: string;
+  act: Act;
+  deshacer: Deshacer | null;
+  undo: () => void;
+  editando: string | null; // id de la línea que está en el formulario
+  onEdit: (l: Linea) => void;
+}) {
+  const { dinner, producto, act, deshacer, undo, editando, onEdit } = props;
   // también las pizzas mitad y mitad que llevan este plato
   const lineas = dinner.lineas.filter(l => l.producto === producto || l.mitades?.includes(producto));
   if (lineas.length === 0 && !deshacer) return null;
@@ -25,17 +32,30 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
         <AnimatePresence initial={false}>
           {lineas.map(l => {
             const quien = l.personas.map(id => nombreDe(dinner, id)).join(' + ');
-            const fuera = dinner.personas.filter(p => !l.personas.includes(p.id));
             return (
-              <m.li key={l.id} layout="position" exit={itemExit} className="border-b border-line py-1.5 last:border-b-0">
+              <m.li
+                key={l.id}
+                layout="position"
+                exit={itemExit}
+                className={`-mx-2 border-b px-2 py-1.5 transition-colors duration-200 last:border-b-0 ${editando === l.id ? 'rounded-control border-transparent bg-accent-soft' : 'border-line'}`}
+              >
                 <div className="flex min-h-13 items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">{quien}</p>
-                    <p className="text-small text-muted">
-                      {l.mitades && `${l.producto} · `}
-                      {formatEuros(l.precio * l.cantidad)}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left transition-transform duration-150 active:scale-[0.98]"
+                    aria-label={`Editar el pedido de ${quien}`}
+                    aria-pressed={editando === l.id}
+                    onClick={() => onEdit(l)}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{quien}</span>
+                      <span className="block text-small text-muted">
+                        {l.mitades && `${l.producto} · `}
+                        {formatEuros(l.precio * l.cantidad)}
+                      </span>
+                    </span>
+                    <PencilSimple size={16} className="shrink-0 text-muted" />
+                  </button>
                   <button
                     type="button"
                     className="btn size-10 min-h-10 rounded-full px-0 disabled:cursor-default disabled:opacity-40"
@@ -65,31 +85,6 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
                     <X size={18} />
                   </button>
                 </div>
-                {/* como en los bloques del resumen: cada persona que entra o sale suma o resta una unidad */}
-                {(fuera.length > 0 || l.personas.length > 1) && (
-                  <div className="mt-1 grid grid-cols-2 gap-2">
-                    {fuera.length > 0 && (
-                      <Desplegable
-                        className={l.personas.length > 1 ? '' : 'col-span-2'}
-                        label={`Añadir a alguien al pedido de ${quien}`}
-                        valor=""
-                        vacio="Añadir a…"
-                        opciones={fuera.map(p => ({ valor: p.id, texto: p.nombre }))}
-                        onChange={id => act(d => addPersonToLines(d, [l.id], id))}
-                      />
-                    )}
-                    {l.personas.length > 1 && (
-                      <Desplegable
-                        className={fuera.length > 0 ? '' : 'col-span-2'}
-                        label={`Quitar a alguien del pedido de ${quien}`}
-                        valor=""
-                        vacio="Quitar a…"
-                        opciones={l.personas.map(id => ({ valor: id, texto: nombreDe(dinner, id) }))}
-                        onChange={id => act(d => removePersonFromLines(d, [l.id], id), `Quitaste a ${nombreDe(dinner, id)} de ${l.producto}`)}
-                      />
-                    )}
-                  </div>
-                )}
               </m.li>
             );
           })}

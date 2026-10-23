@@ -173,6 +173,7 @@ export function SummaryTab(props: {
               : { cantidad: 1, personas: [] }
         }
         error={error}
+        editando={edicion?.tipo === 'editar'}
         onAccept={({ cantidad, personas, otraMitad }) => {
           const ok =
             edicion?.tipo === 'editar'

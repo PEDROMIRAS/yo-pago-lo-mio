@@ -69,8 +69,9 @@ uno y quién tiene que pagar a quién para cuadrar.
      de 1), también al editar una línea ya pedida. “Producto” de un bloque abre el
      formulario con una por persona del bloque.
    - Debajo, **Ya pedido**: los grupos que ya tienen ese plato. En cada uno se puede
-     cambiar la cantidad, añadir o quitar a alguien (una unidad más o menos, nunca
-     menos de 1; quitar se puede deshacer) o borrarlo.
+     cambiar la cantidad o borrarlo; tocarlo lo carga en el formulario de arriba
+     (botón **Guardar**; Cancelar vuelve a pedir uno nuevo) para cambiar quién lo
+     comparte con las mismas casillas. Así hay una sola forma de elegir gente.
    - Aceptar → se añade una **línea de pedido**. Si esas mismas personas ya tienen
      ese plato (al mismo precio), se suma a su cantidad en vez de crear otra línea.
 4. **Añadir desde una persona**: al tocar a una persona, la carta queda “a nombre de”

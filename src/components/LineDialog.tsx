@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Minus, Plus } from '@phosphor-icons/react';
@@ -20,21 +20,30 @@ type Props = {
   error?: string | null; // el aviso general queda tapado por el modal
   onAccept: (v: Valor) => void;
   onClose: () => void;
+  // editando una línea ya pedida: el botón dice Guardar y Cancelar llama a onCancel (si no, cierra la hoja)
+  editando?: boolean;
+  onCancel?: () => void;
+  formKey?: string; // al cambiar, el formulario vuelve a empezar desde `inicial`
   children?: ReactNode; // debajo del formulario, en la misma hoja
 };
 
-export function LineDialog({ open, children, ...rest }: Props) {
+export function LineDialog({ open, children, formKey, ...rest }: Props) {
   return (
     <Modal open={open} onClose={rest.onClose} label={rest.titulo}>
       {/* montado solo al abrir: el formulario arranca siempre desde `inicial` */}
-      <LineForm {...rest} />
+      <LineForm key={formKey} {...rest} />
       {children}
     </Modal>
   );
 }
 
-function LineForm(props: Omit<Props, 'open' | 'children'>) {
-  const { titulo, descripcion, mitades, personas, inicial, error, onAccept, onClose } = props;
+function LineForm(props: Omit<Props, 'open' | 'children' | 'formKey'>) {
+  const { titulo, descripcion, mitades, personas, inicial, error, onAccept, onClose, editando, onCancel = onClose } = props;
+  const form = useRef<HTMLFormElement>(null);
+  // se edita tocando un grupo de "Ya pedido", al final de la hoja: subir al formulario
+  useEffect(() => {
+    if (editando) form.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [editando]);
   const [cantidad, setCantidad] = useState(inicial.cantidad);
   const [sube, setSube] = useState(true);
   const [marcadas, setMarcadas] = useState(inicial.personas);
@@ -60,7 +69,8 @@ function LineForm(props: Omit<Props, 'open' | 'children'>) {
 
   return (
     <form
-      className="pb-1"
+      ref={form}
+      className="scroll-mt-12 pb-1"
       onSubmit={e => {
         e.preventDefault();
         onAccept({ cantidad, personas: marcadas, ...(otraMitad ? { otraMitad } : {}) });
@@ -148,11 +158,11 @@ function LineForm(props: Omit<Props, 'open' | 'children'>) {
       </AnimatePresence>
 
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn" onClick={onClose}>
+        <button type="button" className="btn" onClick={onCancel}>
           Cancelar
         </button>
         <button type="submit" className="btn btn-primary">
-          Aceptar
+          {editando ? 'Guardar' : 'Aceptar'}
         </button>
       </div>
     </form>

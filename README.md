@@ -10,7 +10,7 @@ Es una web estática (React + Vite + TypeScript, estilos con Tailwind y animacio
 
 - **Portada:** qué es la app, la cena guardada (para continuarla) y **Nueva cena**, que lleva a elegir restaurante.
 - **Gente:** apuntas a quién hay en la mesa. Tocar un nombre lleva a la carta para añadirle platos.
-- **Carta:** buscador (por nombre, categoría o ingrediente), saltos por categoría y, en cada plato, sus ingredientes si la carta los da. Al tocar un plato eliges cantidad y quién lo comparte (cada persona que marcas suma uno a la cantidad); si ese grupo ya lo tenía, se suma a su cantidad; debajo, **Ya pedido** muestra los grupos que ya lo tienen para cambiar la cantidad, añadir o quitar a alguien (suma o resta una unidad) o borrarlos.
+- **Carta:** buscador (por nombre, categoría o ingrediente), saltos por categoría y, en cada plato, sus ingredientes si la carta los da. Al tocar un plato eliges cantidad y quién lo comparte (cada persona que marcas suma uno a la cantidad); si ese grupo ya lo tenía, se suma a su cantidad; debajo, **Ya pedido** muestra los grupos que ya lo tienen: cambiar la cantidad, borrarlos o tocarlos para editar quién lo comparte en el mismo formulario.
 - **Mitad y mitad:** en las pizzas que lo permiten se elige la otra mitad; se apunta como "½ Atún + ½ Hawaiana" al precio de la más cara y cuenta en el "Ya pedido" de las dos.
 - **Resumen:** lo que le toca a cada uno (por consumo o a partes iguales), lo compartido por cada grupo (editable) y lo pedido.
 - **Pagar:** lo que ha puesto cada uno (o **Pagó todo**), lo que falta o sobra y quién paga a quién. **Compartir con el grupo** manda el resumen por el menú del móvil, y hay enlaces directos a WhatsApp y Telegram.

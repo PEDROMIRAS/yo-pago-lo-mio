@@ -21,9 +21,13 @@ export function Desplegable(props: {
 }) {
   const { id, label, valor, opciones, vacio = '', onChange, className = '' } = props;
   const [abierto, setAbierto] = useState(false);
+  // al final de una hoja no cabe debajo: se abre hacia arriba
+  const [arriba, setArriba] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const lista = useId();
+  const autoId = useId();
+  const botonId = id ?? autoId;
   const actual = opciones.find(o => o.valor === valor);
 
   const cerrar = () => {
@@ -57,14 +61,19 @@ export function Desplegable(props: {
     <div ref={caja} className={`relative ${className}`}>
       <button
         ref={boton}
-        id={id}
+        id={botonId}
         type="button"
         className="btn w-full justify-between bg-surface px-3 active:scale-100"
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={abierto}
         aria-controls={lista}
-        onClick={() => setAbierto(a => !a)}
+        onClick={() => {
+          const r = boton.current?.getBoundingClientRect();
+          // max-h-64 (256px) + margen
+          if (!abierto && r) setArriba(window.innerHeight - r.bottom < 272 && r.top > window.innerHeight - r.bottom);
+          setAbierto(a => !a);
+        }}
       >
         <span className={`min-w-0 truncate ${actual ? '' : 'text-muted'}`}>{actual?.texto ?? vacio}</span>
         <CaretDown size={16} className={`shrink-0 text-muted transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
@@ -74,11 +83,12 @@ export function Desplegable(props: {
           <m.ul
             id={lista}
             role="listbox"
-            aria-label={label}
-            className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 origin-top overflow-y-auto rounded-box border border-line bg-surface p-1 shadow-soft"
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            // sin label propio (lo pone un <label htmlFor>), la lista se nombra con el botón
+            aria-labelledby={botonId}
+            className={`absolute inset-x-0 z-30 max-h-64 overflow-y-auto rounded-box border border-line bg-surface p-1 shadow-soft ${arriba ? 'bottom-full mb-1 origin-bottom' : 'top-full mt-1 origin-top'}`}
+            initial={{ opacity: 0, y: arriba ? 4 : -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, transition: exitFast }}
+            exit={{ opacity: 0, y: arriba ? 4 : -4, transition: exitFast }}
             onKeyDown={e => {
               if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
               e.preventDefault();
