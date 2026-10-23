@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import { ArrowCounterClockwise, Minus, Plus, X } from '@phosphor-icons/react';
 import type { Dinner } from '../types';
 import type { Act, Deshacer } from '../useDinner';
-import { removeLine, updateLine } from '../lib/dinner';
+import { addPersonToLines, removeLine, updateLine } from '../lib/dinner';
 import { nombreDe } from '../lib/calc';
 import { formatEuros } from '../lib/money';
 import { exitFast, itemExit } from '../motion';
@@ -24,14 +24,16 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
         <AnimatePresence initial={false}>
           {lineas.map(l => {
             const quien = l.personas.map(id => nombreDe(dinner, id)).join(' + ');
+            const fuera = dinner.personas.filter(p => !l.personas.includes(p.id));
             return (
-              <m.li key={l.id} layout="position" exit={itemExit} className="flex min-h-13 items-center gap-2 border-b border-line py-1.5 last:border-b-0">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{quien}</p>
-                  <p className="text-small text-muted">
-                    {l.mitades && `${l.producto} · `}
-                    {formatEuros(l.precio * l.cantidad)}
-                  </p>
+              <m.li key={l.id} layout="position" exit={itemExit} className="border-b border-line py-1.5 last:border-b-0">
+                <div className="flex min-h-13 items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{quien}</p>
+                    <p className="text-small text-muted">
+                      {l.mitades && `${l.producto} · `}
+                      {formatEuros(l.precio * l.cantidad)}
+                    </p>
                 </div>
                 <button
                   type="button"
@@ -61,6 +63,23 @@ export function PlatoPedidos(props: { dinner: Dinner; producto: string; act: Act
                 >
                   <X size={18} />
                 </button>
+                </div>
+                {fuera.length > 0 && (
+                  // como en los bloques del resumen: la persona nueva suma una unidad
+                  <select
+                    className="mt-1 w-full"
+                    aria-label={`Añadir a alguien al pedido de ${quien}`}
+                    value=""
+                    onChange={e => act(d => addPersonToLines(d, [l.id], e.target.value))}
+                  >
+                    <option value="">Añadir a…</option>
+                    {fuera.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombre}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </m.li>
             );
           })}
