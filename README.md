@@ -23,6 +23,7 @@ Es una web estática (React + Vite + TypeScript, estilos con Tailwind y animacio
 | --- | --- |
 | `padillas` | Merendero Padilla |
 | `l-atelier` | L’Atelier (pizzas, con ingredientes; mitad y mitad en todas menos Pizza de Ajo y Burrata) |
+| `takos` | Takos (mexicano, con ingredientes) |
 
 ## Desarrollo
 

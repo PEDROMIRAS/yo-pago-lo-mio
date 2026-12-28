@@ -1,4 +1,5 @@
 [
   { "id": "padillas", "nombre": "Merendero Padilla" },
-  { "id": "l-atelier", "nombre": "L’Atelier" }
+  { "id": "l-atelier", "nombre": "L’Atelier" },
+  { "id": "takos", "nombre": "Takos" }
 ]
